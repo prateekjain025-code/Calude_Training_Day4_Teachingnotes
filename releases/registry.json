@@ -1,0 +1,507 @@
+{
+ "generated_at": "2026-11-28T09:07:37+00:00",
+ "stack": {
+  "embedder": "offline lexical (hashed words)",
+  "reranker": "offline word-overlap",
+  "note": "Offline stack: exercises pipeline logic, filters, chunking and fusion; absolute scores and the abstention threshold do not transfer to BGE-M3 or a cross-encoder."
+ },
+ "golden": {
+  "n": 141,
+  "answerable": 113,
+  "unanswerable": 28,
+  "dev": 89,
+  "test": 52,
+  "sha": "e7da369361a3"
+ },
+ "corpus": {
+  "docs": 18,
+  "sha": "991a024af640"
+ },
+ "versions": [
+  {
+   "version": "v1",
+   "date": "2026-11-28",
+   "snapshot": "releases/rag-v1.tar.gz",
+   "hyperparameters": {
+    "retrieval.top_k_retrieve": 50,
+    "retrieval.top_k_final": 6,
+    "retrieval.rrf_k": 60,
+    "retrieval.dense_weight": null,
+    "retrieval.sparse_weight": null,
+    "retrieval.hnsw_ef": 128,
+    "rerank.min_score": 0.2,
+    "chunking.child_tokens": 400,
+    "chunking.overlap_tokens": 50,
+    "generation.effort": "high",
+    "generation.max_tokens": 1024,
+    "access.clinical_staff_sees_patient_docs": false
+   },
+   "kpis": {
+    "all": {
+     "n": 141,
+     "n_answerable": 113,
+     "n_unanswerable": 28,
+     "recall": 0.6371681415929203,
+     "mrr": 0.42271386430678465,
+     "ndcg": 0.4588417804448107,
+     "precision": 0.11504424778761062,
+     "false_abstain": 0.008849557522123894,
+     "abstain_acc": 0.0,
+     "leaks": 0,
+     "utility": 0.35324747466996553,
+     "retrieval_ms_p50": 7.570290999865392,
+     "chunks": 63,
+     "avg_chunk_tokens": 65.8
+    },
+    "dev": {
+     "n": 89,
+     "n_answerable": 71,
+     "n_unanswerable": 18,
+     "recall": 0.5774647887323944,
+     "mrr": 0.41901408450704225,
+     "ndcg": 0.4382365294994651,
+     "precision": 0.10328638497652581,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.0,
+     "leaks": 0,
+     "utility": 0.341937042665517,
+     "retrieval_ms_p50": 7.487750999644049
+    },
+    "test": {
+     "n": 52,
+     "n_answerable": 42,
+     "n_unanswerable": 10,
+     "recall": 0.7380952380952381,
+     "mrr": 0.42896825396825394,
+     "ndcg": 0.4936744665667044,
+     "precision": 0.1349206349206349,
+     "false_abstain": 0.023809523809523808,
+     "abstain_acc": 0.0,
+     "leaks": 0,
+     "utility": 0.3726057140621947,
+     "retrieval_ms_p50": 7.669642500104601
+    },
+    "by_category": {
+     "lookup": {
+      "n": 35,
+      "recall": 0.8857142857142857,
+      "mrr": 0.6176190476190476,
+      "ndcg": 0.6722332303634873,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "paraphrase": {
+      "n": 20,
+      "recall": 0.45,
+      "mrr": 0.22916666666666666,
+      "ndcg": 0.2565678846099604,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "numeric": {
+      "n": 14,
+      "recall": 0.42857142857142855,
+      "mrr": 0.37142857142857144,
+      "ndcg": 0.38477520051675296,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "hard_negative": {
+      "n": 14,
+      "recall": 0.6428571428571429,
+      "mrr": 0.4107142857142857,
+      "ndcg": 0.46776737516602357,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "multi_section": {
+      "n": 6,
+      "recall": 0.8333333333333334,
+      "mrr": 0.5416666666666666,
+      "ndcg": 0.45732315754320574,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "version": {
+      "n": 16,
+      "recall": 0.4375,
+      "mrr": 0.17916666666666667,
+      "ndcg": 0.24244597980954907,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "role": {
+      "n": 12,
+      "recall": 0.625,
+      "mrr": 0.5625,
+      "ndcg": 0.5788662191964322,
+      "abstain_acc": 0.0,
+      "leaks": 0
+     },
+     "unanswerable": {
+      "n": 24,
+      "recall": null,
+      "mrr": null,
+      "ndcg": null,
+      "abstain_acc": 0.0,
+      "leaks": 0
+     }
+    }
+   },
+   "index": {
+    "chunks": 63,
+    "avg_chunk_tokens": 65.8
+   }
+  },
+  {
+   "version": "v2",
+   "date": "2026-11-28",
+   "snapshot": "releases/rag-v2.tar.gz",
+   "hyperparameters": {
+    "retrieval.top_k_retrieve": 50,
+    "retrieval.top_k_final": 6,
+    "retrieval.rrf_k": 60,
+    "retrieval.dense_weight": 1.0,
+    "retrieval.sparse_weight": 1.0,
+    "retrieval.hnsw_ef": 128,
+    "rerank.min_score": 0.2,
+    "chunking.child_tokens": 150,
+    "chunking.overlap_tokens": 25,
+    "generation.effort": "high",
+    "generation.max_tokens": 1024,
+    "access.clinical_staff_sees_patient_docs": true
+   },
+   "kpis": {
+    "all": {
+     "n": 141,
+     "n_answerable": 113,
+     "n_unanswerable": 28,
+     "recall": 0.672566371681416,
+     "mrr": 0.4889380530973451,
+     "ndcg": 0.5146346031740281,
+     "precision": 0.11651917404129793,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.03571428571428571,
+     "leaks": 0,
+     "utility": 0.40923301474703966,
+     "retrieval_ms_p50": 8.088418999705027,
+     "chunks": 70,
+     "avg_chunk_tokens": 60.8
+    },
+    "dev": {
+     "n": 89,
+     "n_answerable": 71,
+     "n_unanswerable": 18,
+     "recall": 0.6197183098591549,
+     "mrr": 0.4699530516431925,
+     "ndcg": 0.4912895711241462,
+     "precision": 0.10798122065727699,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.05555555555555555,
+     "leaks": 0,
+     "utility": 0.3946529562723654,
+     "retrieval_ms_p50": 8.085525000296911
+    },
+    "test": {
+     "n": 52,
+     "n_answerable": 42,
+     "n_unanswerable": 10,
+     "recall": 0.7619047619047619,
+     "mrr": 0.5210317460317461,
+     "ndcg": 0.554098824020257,
+     "precision": 0.13095238095238096,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.0,
+     "leaks": 0,
+     "utility": 0.43418734559792427,
+     "retrieval_ms_p50": 8.156765000194355
+    },
+    "by_category": {
+     "lookup": {
+      "n": 35,
+      "recall": 0.9142857142857143,
+      "mrr": 0.7066666666666667,
+      "ndcg": 0.754283353646558,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "paraphrase": {
+      "n": 20,
+      "recall": 0.55,
+      "mrr": 0.2975,
+      "ndcg": 0.32902971411218124,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "numeric": {
+      "n": 14,
+      "recall": 0.42857142857142855,
+      "mrr": 0.37142857142857144,
+      "ndcg": 0.38477520051675296,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "hard_negative": {
+      "n": 14,
+      "recall": 0.6428571428571429,
+      "mrr": 0.46071428571428574,
+      "ndcg": 0.5056706337464892,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "multi_section": {
+      "n": 6,
+      "recall": 0.8333333333333334,
+      "mrr": 0.7222222222222222,
+      "ndcg": 0.5003577846560671,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "version": {
+      "n": 16,
+      "recall": 0.4375,
+      "mrr": 0.23958333333333334,
+      "ndcg": 0.28895078895560633,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "role": {
+      "n": 12,
+      "recall": 0.75,
+      "mrr": 0.59375,
+      "ndcg": 0.6351996859850657,
+      "abstain_acc": 0.0,
+      "leaks": 0
+     },
+     "unanswerable": {
+      "n": 24,
+      "recall": null,
+      "mrr": null,
+      "ndcg": null,
+      "abstain_acc": 0.041666666666666664,
+      "leaks": 0
+     }
+    }
+   },
+   "index": {
+    "chunks": 70,
+    "avg_chunk_tokens": 60.8
+   },
+   "compare_prev": {
+    "from": "v1",
+    "metrics": {
+     "recall": {
+      "delta": 0.035398230088495575,
+      "lo": -0.008849557522123894,
+      "hi": 0.07964601769911504
+     },
+     "mrr": {
+      "delta": 0.06622418879056047,
+      "lo": 0.024336283185840708,
+      "hi": 0.11120943952802359
+     },
+     "ndcg": {
+      "delta": 0.05579282272921736,
+      "lo": 0.02058207296280195,
+      "hi": 0.09374605704355617
+     },
+     "precision": {
+      "delta": 0.0014749262536873147,
+      "lo": -0.008112094395280236,
+      "hi": 0.011061946902654865
+     },
+     "abstain_acc": {
+      "delta": 0.03571428571428571,
+      "lo": 0.0,
+      "hi": 0.10714285714285714
+     },
+     "false_abstain": {
+      "delta": -0.008849557522123894,
+      "lo": -0.02654867256637168,
+      "hi": 0.0
+     },
+     "utility": {
+      "delta": 0.0559855400770741,
+      "lo": 0.02365355187046896,
+      "hi": 0.09232066973508785
+     }
+    }
+   }
+  },
+  {
+   "version": "v3",
+   "date": "2026-11-28",
+   "snapshot": "releases/rag-v3.tar.gz",
+   "hyperparameters": {
+    "retrieval.top_k_retrieve": 50,
+    "retrieval.top_k_final": 6,
+    "retrieval.rrf_k": 60,
+    "retrieval.dense_weight": 1.0,
+    "retrieval.sparse_weight": 1.0,
+    "retrieval.hnsw_ef": 128,
+    "rerank.min_score": 0.2,
+    "chunking.child_tokens": 150,
+    "chunking.overlap_tokens": 25,
+    "generation.effort": "high",
+    "generation.max_tokens": 1024,
+    "access.clinical_staff_sees_patient_docs": true
+   },
+   "kpis": {
+    "all": {
+     "n": 141,
+     "n_answerable": 113,
+     "n_unanswerable": 28,
+     "recall": 0.672566371681416,
+     "mrr": 0.4889380530973451,
+     "ndcg": 0.5146346031740281,
+     "precision": 0.11651917404129793,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.03571428571428571,
+     "leaks": 0,
+     "utility": 0.40923301474703966,
+     "retrieval_ms_p50": 8.086945999821182,
+     "chunks": 70,
+     "avg_chunk_tokens": 60.8
+    },
+    "dev": {
+     "n": 89,
+     "n_answerable": 71,
+     "n_unanswerable": 18,
+     "recall": 0.6197183098591549,
+     "mrr": 0.4699530516431925,
+     "ndcg": 0.4912895711241462,
+     "precision": 0.10798122065727699,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.05555555555555555,
+     "leaks": 0,
+     "utility": 0.3946529562723654,
+     "retrieval_ms_p50": 8.07290800003102
+    },
+    "test": {
+     "n": 52,
+     "n_answerable": 42,
+     "n_unanswerable": 10,
+     "recall": 0.7619047619047619,
+     "mrr": 0.5210317460317461,
+     "ndcg": 0.554098824020257,
+     "precision": 0.13095238095238096,
+     "false_abstain": 0.0,
+     "abstain_acc": 0.0,
+     "leaks": 0,
+     "utility": 0.43418734559792427,
+     "retrieval_ms_p50": 8.13570900004379
+    },
+    "by_category": {
+     "lookup": {
+      "n": 35,
+      "recall": 0.9142857142857143,
+      "mrr": 0.7066666666666667,
+      "ndcg": 0.754283353646558,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "paraphrase": {
+      "n": 20,
+      "recall": 0.55,
+      "mrr": 0.2975,
+      "ndcg": 0.32902971411218124,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "numeric": {
+      "n": 14,
+      "recall": 0.42857142857142855,
+      "mrr": 0.37142857142857144,
+      "ndcg": 0.38477520051675296,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "hard_negative": {
+      "n": 14,
+      "recall": 0.6428571428571429,
+      "mrr": 0.46071428571428574,
+      "ndcg": 0.5056706337464892,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "multi_section": {
+      "n": 6,
+      "recall": 0.8333333333333334,
+      "mrr": 0.7222222222222222,
+      "ndcg": 0.5003577846560671,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "version": {
+      "n": 16,
+      "recall": 0.4375,
+      "mrr": 0.23958333333333334,
+      "ndcg": 0.28895078895560633,
+      "abstain_acc": null,
+      "leaks": 0
+     },
+     "role": {
+      "n": 12,
+      "recall": 0.75,
+      "mrr": 0.59375,
+      "ndcg": 0.6351996859850657,
+      "abstain_acc": 0.0,
+      "leaks": 0
+     },
+     "unanswerable": {
+      "n": 24,
+      "recall": null,
+      "mrr": null,
+      "ndcg": null,
+      "abstain_acc": 0.041666666666666664,
+      "leaks": 0
+     }
+    }
+   },
+   "index": {
+    "chunks": 70,
+    "avg_chunk_tokens": 60.8
+   },
+   "compare_prev": {
+    "from": "v2",
+    "metrics": {
+     "recall": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mrr": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "ndcg": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "precision": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "abstain_acc": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "false_abstain": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "utility": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    }
+   }
+  }
+ ]
+}

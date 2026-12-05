@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare RAG - Admin</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666;
+    --grid:#e7e7e7; --axis:#c2c2c2; --border:rgba(11,11,11,0.10); --wash:rgba(11,11,11,0.05);
+    --s1:#257de0; --s2:#f47230; --s3:#00b894;
+    --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d;
+    --delta-good:#006c10; --delta-bad:#dc3c3d; --spark:#b0b0b0;
+    --seq1:#cce3fd; --seq2:#9dc8f7; --seq3:#6aabf1; --seq4:#2370cd; --seq5:#0f4a96;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+      --grid:#303030; --axis:#474747; --border:rgba(255,255,255,0.10); --wash:rgba(255,255,255,0.07);
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --delta-good:#53c556; --spark:#6b6b6b;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,0.10); --wash:rgba(255,255,255,0.07);
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --delta-good:#53c556; --spark:#6b6b6b;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--page); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1240px; margin:0 auto; padding:20px 20px 56px; }
+  h1 { font-size:20px; margin:0; font-weight:600; } h2 { font-size:15px; margin:0; font-weight:600; }
+  h3 { font-size:12.5px; margin:20px 0 8px; font-weight:600; color:var(--ink2); text-transform:uppercase; letter-spacing:.04em; }
+  .sub { color:var(--ink2); font-size:12.5px; margin-top:2px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
+  .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; color:var(--ink2); font-size:12.5px; }
+  .badge { display:inline-flex; gap:6px; align-items:center; padding:2px 9px; border-radius:999px; border:1px solid var(--border);
+           background:var(--surface); color:var(--ink); font-size:12px; white-space:nowrap; }
+  .badge.note { color:var(--ink2); } .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  button, select, input[type=text], input[type=number] { font:inherit; color:var(--ink); background:var(--surface);
+           border:1px solid var(--border); border-radius:6px; padding:5px 10px; }
+  button { cursor:pointer; } button:hover:not(:disabled) { background:var(--wash); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:var(--s1); border-color:var(--s1); color:#fff; font-weight:600; }
+  button.primary:hover:not(:disabled) { background:var(--s1); filter:brightness(1.1); }
+  :focus-visible { outline:2px solid var(--s1); outline-offset:2px; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); margin:6px 0 16px; overflow-x:auto; }
+  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:6px 6px 0 0; background:transparent; padding:9px 16px; color:var(--ink2); white-space:nowrap; }
+  .tabs button[aria-selected="true"] { color:var(--ink); font-weight:600; border-bottom-color:var(--s1); }
+  .filters { display:flex; gap:8px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); }
+  .seg button { border:0; border-radius:0; background:transparent; padding:6px 14px; }
+  .seg button[aria-pressed="true"] { background:var(--wash); font-weight:600; }
+  .seg button[aria-pressed="true"]::before { content:"\2713\00a0"; }
+  .panels { transition:opacity .15s; } .panels.loading { opacity:.6; }
+  .grid { display:grid; gap:14px; }
+  .kpis { grid-template-columns:repeat(auto-fill,minmax(188px,1fr)); }
+  .two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .wide { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); }
+  @media (max-width:880px) { .two, .wide { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .grid > .card { margin-bottom:0; }
+  .tile { padding:14px; } .tile .label { color:var(--ink2); font-size:12.5px; }
+  .tile .value { font-size:26px; font-weight:600; margin:3px 0 1px; } .tile .value small { font-size:13px; font-weight:500; color:var(--ink2); }
+  .tile .delta { font-size:12px; color:var(--ink2); min-height:17px; }
+  .tile .delta.good { color:var(--delta-good); } .tile .delta.bad { color:var(--delta-bad); }
+  .tile .tsub { font-size:12px; color:var(--ink2); }
+  .status { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink2); margin-top:5px; }
+  .icon { width:16px; height:16px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#0b0b0b; flex:none; }
+  .icon.ok { background:var(--good); } .icon.bad { background:var(--crit); color:#fff; } .icon.warn { background:var(--warn); } .icon.na { background:var(--axis); }
+  .spark { display:block; margin-top:6px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; margin:8px 0 2px; font-size:12.5px; color:var(--ink2); }
+  .legend i { display:inline-block; width:16px; height:0; border-top:2px solid; vertical-align:middle; margin-right:6px; border-radius:2px; }
+  .legend em { font-style:normal; color:var(--ink2); }
+  .chart { position:relative; width:100%; } .chart svg { display:block; width:100%; overflow:visible; }
+  svg text { fill:var(--ink2); font:11.5px system-ui,-apple-system,"Segoe UI",sans-serif; } svg text.v { fill:var(--ink); font-weight:600; }
+  #tip { position:fixed; pointer-events:none; z-index:10; background:var(--surface); color:var(--ink); border:1px solid var(--border);
+         border-radius:8px; padding:8px 10px; font-size:12.5px; box-shadow:0 4px 16px rgba(0,0,0,.14); display:none; min-width:140px; max-width:320px; }
+  #tip .h { color:var(--ink2); margin-bottom:4px; } #tip .r { display:flex; align-items:center; gap:8px; }
+  #tip .r b { font-weight:600; } #tip .r span.n { color:var(--ink2); } #tip .k { width:12px; border-top:2px solid; border-radius:2px; flex:none; }
+  .rows { display:grid; gap:12px; margin-top:12px; }
+  .orow { display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:center; }
+  .orow .bar { display:flex; align-items:center; gap:8px; height:24px; } .orow .fill { height:16px; background:var(--s1); border-radius:0 4px 4px 0; min-width:2px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:500; } td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  th.c, td.c { text-align:center; font-variant-numeric:tabular-nums; } th.rec { color:var(--ink); } tr.tot td { font-weight:600; border-top:1px solid var(--axis); }
+  td.heat { text-align:center; font-weight:600; border-bottom:2px solid var(--surface); border-right:2px solid var(--surface); }
+  td.num, td.mono { white-space:nowrap; }
+  td.mono, .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+  details { margin-top:10px; } summary { cursor:pointer; color:var(--ink2); font-size:12.5px; }
+  .empty { color:var(--ink2); padding:24px 0; text-align:center; } .err { color:var(--crit); }
+  /* hyperparameter form */
+  .prow { display:grid; grid-template-columns:minmax(200px,1.2fr) minmax(220px,1.4fr) minmax(130px,.7fr); gap:14px; align-items:center; padding:12px 0; border-bottom:1px solid var(--grid); }
+  .prow:last-child { border-bottom:0; } .prow .lab { font-weight:600; } .prow .help { color:var(--ink2); font-size:12.5px; font-weight:400; }
+  .prow .ctl { display:flex; gap:10px; align-items:center; } .prow input[type=range] { flex:1; min-width:90px; accent-color:var(--s1); }
+  .prow input[type=number] { width:84px; } .prow .ferr { color:var(--crit); font-size:12px; margin-top:2px; }
+  .prow .pm { display:flex; flex-direction:column; gap:4px; align-items:flex-start; font-size:12px; color:var(--ink2); }
+  .prow.dirty { background:var(--wash); border-radius:8px; padding-left:8px; padding-right:8px; }
+  @media (max-width:800px) { .prow { grid-template-columns:1fr; } }
+  .savebar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+  .savebar input[type=text] { flex:1; min-width:200px; } .savebar .actor { width:130px; flex:none; min-width:0; }
+  .msg { margin-top:10px; font-size:13px; } .msg.ok { color:var(--delta-good); } .msg.bad { color:var(--crit); }
+  .kv { display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; font-size:13px; } .kv dt { color:var(--ink2); } .kv dd { margin:0; }
+  @media (forced-colors: active) { .orow .fill { background:Highlight; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Healthcare support RAG - admin</h1>
+      <div class="sub">Best stack and KPIs, hyperparameters, and telemetry</div>
+    </div>
+    <div class="meta">
+      <span id="version" class="badge note mono" title="Code version (VERSION file)"></span>
+      <span id="source" class="badge"></span>
+      <span id="cfgid" class="badge note mono" title="Fingerprint of the saved hyperparameters (tab 2)"></span>
+      <span id="updated"></span>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="theme" type="button" aria-label="Toggle dark mode">Theme</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Admin sections" id="tabs">
+    <button role="tab" id="tab-combo" aria-controls="panel-combo" data-tab="combo">1. Best combination &amp; KPIs</button>
+    <button role="tab" id="tab-params" aria-controls="panel-params" data-tab="params">2. Hyperparameters</button>
+    <button role="tab" id="tab-telemetry" aria-controls="panel-telemetry" data-tab="telemetry">3. Telemetry</button>
+    <button role="tab" id="tab-versions" aria-controls="panel-versions" data-tab="versions">4. Versions &amp; change log</button>
+    <button role="tab" id="tab-chat" aria-controls="panel-chat" data-tab="chat">5. Files &amp; chat</button>
+    <button role="tab" id="tab-workflow" aria-controls="panel-workflow" data-tab="workflow">6. Admin workflow</button>
+  </div>
+
+  <div class="filters" id="rangebar" role="group" aria-label="Date range">
+    <span class="sub">Range</span><div class="seg" id="range"></div>
+    <span class="sub" id="rangenote"></span>
+  </div>
+
+  <div class="panels" id="panels">
+    <section role="tabpanel" id="panel-combo" aria-labelledby="tab-combo" hidden></section>
+    <section role="tabpanel" id="panel-params" aria-labelledby="tab-params" hidden></section>
+    <section role="tabpanel" id="panel-telemetry" aria-labelledby="tab-telemetry" hidden></section>
+    <section role="tabpanel" id="panel-versions" aria-labelledby="tab-versions" hidden></section>
+    <section role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" hidden></section>
+    <section role="tabpanel" id="panel-workflow" aria-labelledby="tab-workflow" hidden></section>
+  </div>
+</main>
+<div id="tip" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

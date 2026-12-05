@@ -1,0 +1,18 @@
+flowchart TD
+    A["1. Update knowledge base<br/>add or version Markdown files"] --> B["2. Validate and re-index<br/>benchmark --validate, ingest"]
+    B --> C["3. Benchmark<br/>pytest, eval/benchmark.py"]
+    C --> D{"Leaks = 0 and<br/>quality OK?"}
+    D -- No --> E["4. Triage and tune<br/>retrieval-triage, code-triage, sweep"]
+    E --> F["5. Apply fixes and<br/>hyperparameters"]
+    F --> C
+    D -- Yes --> G["6. Release<br/>VERSION, CHANGELOG, snapshot, registry"]
+    G --> H["7. Monitor dashboard<br/>latency, tokens, KPIs"]
+    H --> I["8. Review escalations<br/>handoff queue owner"]
+    I -->|"misses feed back"| A
+
+    classDef step fill:#e8f1fb,stroke:#2b6cb0,color:#1a202c
+    classDef gate fill:#fff4d6,stroke:#b7791f,color:#1a202c
+    classDef rel fill:#e3f6e8,stroke:#2f855a,color:#1a202c
+    class A,B,C,E,F step
+    class D gate
+    class G,H,I rel

@@ -1,0 +1,10 @@
+qdrant-client
+pyyaml
+numpy
+anthropic
+pytest
+# model-backed components (install for real runs):
+FlagEmbedding
+sentence-transformers
+presidio-analyzer
+presidio-anonymizer

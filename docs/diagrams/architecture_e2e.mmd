@@ -1,0 +1,73 @@
+flowchart LR
+    subgraph L1["1 INGESTION"]
+        direction TB
+        S1["Controlled documents<br/>Markdown + YAML front matter [S1]"]
+        S2["Validation<br/>bad version / date rejected [S1]"]
+        S3["De-identification<br/>Presidio, fails closed [S2]"]
+        S4["Version control<br/>superseded + future-dated excluded [S3]"]
+        S1 --> S2 --> S3 --> S4
+    end
+    subgraph L2["2 CHUNK AND INDEX"]
+        direction TB
+        C1["Hierarchical chunks<br/>parent section, child 150 tok,<br/>overlap 25 [S4][S5]"]
+        C2["BGE-M3 dense 1024 + sparse<br/>colbert vectors OFF [S6]"]
+        C3["Qdrant: dense + sparse vectors<br/>idempotent chunk IDs [S7]"]
+        C1 --> C2 --> C3
+    end
+    subgraph L3["3 QUERY PATH"]
+        direction TB
+        Q0["Safety triage before retrieval [S8]"]
+        Q1["Hybrid retrieval, RRF fusion<br/>role + status filter [S9]"]
+        Q2["Latest-effective-version filter [S9]"]
+        Q3["Cross-encoder rerank [S10]"]
+        Q4{"Score >= min_score 0.2?<br/>UNCALIBRATED [S11]"}
+        Q5["Expand to parent sections [S9]"]
+        Q0 --> Q1 --> Q2 --> Q3 --> Q4 --> Q5
+    end
+    subgraph L4["4 GENERATION"]
+        direction TB
+        G1["Question de-identified [S12]"]
+        G2["Claude answer, [n] citations<br/>one retry [S12][S13]"]
+        G3{"Grounded and cited?"}
+        G4["Answer with sources"]
+        G1 --> G2 --> G3 --> G4
+    end
+    subgraph L5["5 ESCALATION AND AUDIT"]
+        direction TB
+        E1["Handoff queue<br/>human told only if notified=True [S14]"]
+        E2["Telemetry: de-identified question,<br/>latency, tokens, config id [S15]"]
+        E3["Audit-logged hyperparameter changes [S16]"]
+        E1 --> E2 --> E3
+    end
+    subgraph L6["6 UI AND ADMIN"]
+        direction TB
+        U1["Dashboard: 6 tabs, localhost only,<br/>admin token + Origin check [S17]"]
+        U2["Version comparison: same golden set,<br/>KPIs, hyperparameters [S18]"]
+        U3["Files + chat sandbox<br/>in-memory, no telemetry [S19]"]
+        U1 --> U2 --> U3
+    end
+    subgraph OPT["RAG OPTIONS AND STATUS"]
+        direction TB
+        O1["IMPLEMENTED<br/>hybrid dense+sparse RRF,<br/>parent-child, cross-encoder [S4][S9][S10]"]
+        O2["INTERFACE ONLY, NOT EVALUATED<br/>alternative embedders / rerankers [S6][S10]"]
+        O3["NOT IMPLEMENTED<br/>GraphRAG, agentic RAG,<br/>query rewriting, multi-vector [S6]"]
+        O1 ~~~ O2 ~~~ O3
+    end
+    L1 --> L2 --> L3
+    L3 -- "above threshold" --> L4
+    L3 -. "emergency / low confidence" .-> L5
+    L4 -. "refused / ungrounded" .-> L5
+    L4 -- "answer" --> L6
+    L5 --> L6
+    L3 ~~~ OPT
+
+    classDef ok fill:#e3f6e8,stroke:#2f855a,color:#1a202c
+    classDef gate fill:#fff4d6,stroke:#b7791f,color:#1a202c
+    classDef esc fill:#fde8e8,stroke:#c53030,color:#1a202c
+    classDef flag fill:#f0e6ff,stroke:#6b46c1,color:#1a202c
+    classDef no fill:#edf2f7,stroke:#718096,color:#1a202c,stroke-dasharray: 5 3
+    class S1,S2,S3,S4,C1,C2,C3,Q0,Q1,Q2,Q3,Q5,G1,G2,G4,U1,U2,U3,E2,E3,O1 ok
+    class Q4,G3 gate
+    class E1 esc
+    class O2 flag
+    class O3 no

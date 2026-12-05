@@ -1,0 +1,40 @@
+chunking:
+  child_tokens: 150      # v2: tuned on the dev split (eval/sweep.py); was 400
+  overlap_tokens: 25
+embedding:
+  backend: bge-m3        # bge-m3 | fake (tests)
+  model: BAAI/bge-m3
+  dense_dim: 1024
+rerank:
+  model: BAAI/bge-reranker-v2-m3
+  min_score: 0.2         # below this -> refuse / escalate
+retrieval:
+  top_k_retrieve: 50
+  top_k_final: 6
+  rrf_k: 60              # Reciprocal Rank Fusion constant
+  dense_weight: 1.0      # weight of the dense branch in RRF
+  sparse_weight: 1.0     # weight of the sparse (lexical) branch in RRF
+  hnsw_ef: 128           # search-time HNSW breadth
+qdrant:
+  path: ./qdrant_data    # embedded mode; set url: http://host:6333 for a server
+  url: null
+  collection: healthcare_kb
+generation:
+  model: claude-sonnet-5-5
+  max_tokens: 1024
+  effort: high           # low|medium|high|xhigh|max. temperature/top_p/top_k are rejected by the API
+  refusal_fallback: true # server-side fallbacks if a safety classifier declines (beta)
+privacy:
+  deidentify: true              # scrub PHI from documents at ingestion (fails closed if Presidio is missing)
+  deidentify_for_llm: true      # scrub the question before it is sent to Claude (fails closed)
+  allow_regex_fallback: false   # DEV ONLY, never with real PHI: use a weak regex when Presidio is unavailable
+handoff:
+  queue_path: ./handoff/queue.jsonl    # every escalation is recorded here
+  webhook_env: HANDOFF_WEBHOOK_URL     # env var holding an on-call webhook; the user is told a human was notified only if it accepts
+telemetry:
+  enabled: true
+  path: ./dashboard/telemetry   # query_log.jsonl + eval_runs.json, read by the dashboard
+access:
+  role_visibility:       # which document access_role values each caller role may retrieve (not live-tunable)
+    support_agent: [support_agent, public]
+    clinical_staff: [clinical_staff, support_agent, public]   # clinicians can also read patient-facing documents

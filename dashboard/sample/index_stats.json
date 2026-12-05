@@ -1,0 +1,11 @@
+{
+ "ts": "2026-09-29T06:23:41+00:00",
+ "docs": 4,
+ "chunks": 312,
+ "avg_chunk_tokens": 371.4,
+ "p95_chunk_tokens": 468,
+ "configured_chunk_tokens": 400,
+ "configured_overlap_tokens": 50,
+ "cfg_id": "cfg-06e749",
+ "sample": true
+}
